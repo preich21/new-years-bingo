@@ -119,10 +119,9 @@
   .field.extra {
     grid-column: 1 / -1;
     aspect-ratio: auto;
-    min-height: 76px;
+    min-height: 64px;
     flex-direction: column;
     gap: 2px;
-    margin-top: 6px;
     border-color: #ff7ac6;
   }
   .field.extra::before { content: "★ Extra-Bingo ★"; color: #ff9ad4; font-weight: 800; }
@@ -186,7 +185,7 @@
       <li><strong>Mehrfach erlaubt!</strong> Mit derselben Person darfst du auch mehrere Aufgaben abhaken.</li>
       <li><strong>Foto oder es zählt nicht!</strong> Für jedes abgehakte Kästchen brauchst du ein Bild mit der Person. Du darfst es auch kurz danach noch machen.</li>
       <li><strong>Echte Fremde!</strong> Wen du überzeugst, dass ihr euch von früher kennt, den darfst du noch nie gesehen haben, und die Person dich auch nicht.</li>
-      <li><strong>Extra-Bingo!</strong> Wer hinter der Bar einen Drink mixt, bekommt sofort ein Bingo dazu.</li>
+      <li><strong>Extra-Bingo!</strong> Die beiden Felder ganz unten geben jeweils sofort ein Bingo dazu.</li>
     </ul>
     <div class="actions"><button value="yes" autofocus>Los geht's!</button></div>
   </form>
@@ -217,14 +216,15 @@
     "Stoß mit jemandem in einer Sprache an, die du nicht sprichst",
     "Tausch mit jemandem für ein Lied ein Accessoire",
     "Mix hinter der Bar einen Drink",
+    "Reiß eine Hosenpause an",
   ];
-  // Feld 10 (Index 9) steht unter dem Brett und zählt allein als ganzes Bingo.
-  const EXTRA = 9;
+  // Diese Felder stehen unter dem Brett und zählen jeweils allein als ganzes Bingo.
+  const EXTRAS = [9, 10];
   const LINES = [
     [0, 1, 2], [3, 4, 5], [6, 7, 8],
     [0, 3, 6], [1, 4, 7], [2, 5, 8],
     [0, 4, 8], [2, 4, 6],
-    [EXTRA],
+    ...EXTRAS.map((i) => [i]),
   ];
 
   const STORAGE_KEY = "new-years-bingo-2027";
@@ -240,7 +240,7 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       // Alter Stand mit 9 Feldern: Der Bar-Drink war in der Mitte und ist jetzt das Extra-Feld.
       if (Array.isArray(saved) && saved.length === 9) {
-        saved[EXTRA] = saved[4];
+        saved[9] = saved[4];
         saved[4] = false;
       }
       if (Array.isArray(saved)) return TASKS.map((_, i) => saved[i] === true && TASKS[i] !== "");
@@ -365,7 +365,7 @@
   TASKS.forEach((task, i) => {
     const field = document.createElement("button");
     field.type = "button";
-    field.className = i === EXTRA ? "field extra" : "field";
+    field.className = EXTRAS.includes(i) ? "field extra" : "field";
     field.textContent = task;
     if (!task) {
       field.disabled = true;
