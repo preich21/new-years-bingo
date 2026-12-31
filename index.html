@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10172e">
+<title>New Year's Bingo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎆</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 16px;
+    background: #10172e;
+    color: #f5f1e6;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  h1 { margin: 0; font-size: 2rem; text-align: center; color: #f2c14e; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 520px;
+  }
+  .field {
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #3b4878;
+    border-radius: 12px;
+    background: #1b2547;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(0.75rem, 3.6vw, 1.05rem);
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    cursor: pointer;
+    position: relative;
+    touch-action: manipulation;
+  }
+  .field:focus-visible, dialog button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .field.done { background: #f2c14e; border-color: #f2c14e; color: #10172e; }
+  .field.done::after {
+    content: "✓";
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  dialog {
+    width: min(90vw, 360px);
+    padding: 24px;
+    border: 0;
+    border-radius: 16px;
+    background: #f5f1e6;
+    color: #10172e;
+    text-align: center;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+  dialog p { margin: 0 0 8px; font-size: 1.1rem; }
+  #dialog-task { font-weight: 700; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; margin-top: 20px; }
+  .actions button {
+    flex: 1;
+    min-height: 48px;
+    border: 2px solid #10172e;
+    border-radius: 10px;
+    background: transparent;
+    color: #10172e;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .actions button[value="yes"] { background: #10172e; color: #f5f1e6; }
+</style>
+</head>
+<body>
+<h1>New Year's Bingo</h1>
+<main id="board"></main>
+
+<dialog id="confirm" aria-labelledby="dialog-question">
+  <form method="dialog">
+    <p id="dialog-question"></p>
+    <p id="dialog-task"></p>
+    <div class="actions">
+      <button value="no">Abbrechen</button>
+      <button value="yes">Ja</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  // Hier kommen die 9 Aufgaben rein (von links oben nach rechts unten).
+  const TASKS = ["", "", "", "", "", "", "", "", ""];
+
+  const STORAGE_KEY = "new-years-bingo";
+  const board = document.getElementById("board");
+  const dialog = document.getElementById("confirm");
+  const question = document.getElementById("dialog-question");
+  const taskText = document.getElementById("dialog-task");
+  const done = load();
+  let selected = null;
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(saved)) return TASKS.map((_, i) => saved[i] === true);
+    } catch {}
+    return TASKS.map(() => false);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(done));
+    } catch {
+      alert("Konnte nicht gespeichert werden. Bist du im privaten Modus?");
+    }
+  }
+
+  function render(i) {
+    const field = board.children[i];
+    field.classList.toggle("done", done[i]);
+    field.setAttribute("aria-pressed", done[i]);
+  }
+
+  TASKS.forEach((task, i) => {
+    const field = document.createElement("button");
+    field.type = "button";
+    field.className = "field";
+    field.textContent = task;
+    if (!task) field.setAttribute("aria-label", `Feld ${i + 1}`);
+    field.addEventListener("click", () => {
+      selected = i;
+      question.textContent = done[i] ? "Häkchen wieder entfernen?" : "Wirklich abhaken?";
+      taskText.textContent = task || `Feld ${i + 1}`;
+      dialog.returnValue = "";
+      dialog.showModal();
+    });
+    board.append(field);
+    render(i);
+  });
+
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue !== "yes") return;
+    done[selected] = !done[selected];
+    save();
+    render(selected);
+  });
+</script>
+</body>
+</html>
