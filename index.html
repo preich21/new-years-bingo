@@ -356,7 +356,11 @@
     }
   }
 
-  document.getElementById("help").addEventListener("click", () => document.getElementById("rules").showModal());
+  document.getElementById("help").addEventListener("click", () => {
+    const rules = document.getElementById("rules");
+    rules.showModal();
+    rules.scrollTop = 0;
+  });
 
   TASKS.forEach((task, i) => {
     const field = document.createElement("button");
